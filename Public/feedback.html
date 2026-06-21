@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><title>用户反馈</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="container">
+  <h1>用户反馈 / 意见投诉</h1>
+  <form class="card" onsubmit="send(event)">
+    <input name="user" placeholder="您的称呼（可选）">
+    <select name="type">
+      <option value="建议">建议</option>
+      <option value="投诉">投诉</option>
+      <option value="其他">其他</option>
+    </select>
+    <textarea name="content" rows="4" placeholder="请输入您的意见…" required></textarea>
+    <button type="submit">提交反馈</button>
+  </form>
+  <a href="index.html">← 返回首页</a>
+</div>
+<script>
+function send(e){
+  e.preventDefault()
+  const fd=new FormData(e.target)
+  fetch('/api/feedback',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user:fd.get('user'),type:fd.get('type'),content:fd.get('content')})
+  }).then(()=>alert('感谢您的反馈！'))
+}
+</script>
+</body>
+</html>

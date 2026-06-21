@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><title>家政服务平台</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="container">
+  <nav><a href="index.html">首页</a><a href="staff.html">选择服务人员</a><a href="feedback.html">用户反馈</a></nav>
+  <h1>🏠 安心家政服务平台</h1>
+  <div id="services"></div>
+  <h2>推荐服务人员</h2>
+  <div id="hotStaff"></div>
+</div>
+<script src="js/main.js"></script>
+<script>
+fetch('/api/services').then(r=>r.json()).then(d=>{
+  document.getElementById('services').innerHTML = d.map(s=>
+    `<span class="tag">${s.icon} ${s.name}</span>`).join('')
+})
+fetch('/api/staffs').then(r=>r.json()).then(d=>{
+  document.getElementById('hotStaff').innerHTML = d.slice(0,3).map(s=>`
+    <div class="card">
+      <b>${s.name}</b>（${s.skill}）｜¥${s.price}/h｜⭐${s.rating}
+      <br><a href="detail.html?id=${s.id}">查看详情 & 评价</a>
+    </div>`).join('')
+})
+</script>
+</body>
+</html>

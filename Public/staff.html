@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><title>选择服务人员</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="container">
+  <h1>选择服务人员</h1>
+  <label>按服务类型筛选</label>
+  <select id="filter" onchange="load()">
+    <option value="">全部</option>
+    <option>家庭保洁</option><option>月嫂/育儿</option><option>家电维修</option><option>搬家服务</option>
+  </select>
+  <div id="list"></div>
+</div>
+<script>
+function load(){
+  const q=document.getElementById('filter').value
+  fetch('/api/staffs'+(q?`?skill=${encodeURIComponent(q)}`:''))
+  .then(r=>r.json()).then(d=>{
+    document.getElementById('list').innerHTML=d.map(s=>`
+      <div class="card">
+        <b>${s.name}</b>（${s.age}岁｜${s.skill}）<br>
+        ${s.desc}<br>
+        ¥${s.price}/h  ⭐${s.rating}<br>
+        <a href="detail.html?id=${s.id}">查看 & 预约</a>
+      </div>`).join('')
+  })
+}
+load()
+</script>
+</body>
+</html>

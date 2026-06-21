@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><title>服务人员详情</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="container" id="app"></div>
+<script>
+const id=new URLSearchParams(location.search).get('id')
+
+Promise.all([
+  fetch(`/api/staffs/${id}`).then(r=>r.json()),
+  fetch(`/api/comments?staffId=${id}`).then(r=>r.json())
+]).then(([staff,cmts])=>{
+  document.getElementById('app').innerHTML=`
+    <h1>${staff.name} — ${staff.skill}</h1>
+    <div class="card">
+      ${staff.desc}<br>年龄：${staff.age}｜价格：¥${staff.price}/h｜评分：⭐${staff.rating}
+    </div>
+
+    <h2>预约此服务</h2>
+    <form class="card" onsubmit="order(event)">
+      <input name="user" placeholder="您的称呼" required>
+      <input name="date" type="datetime-local" required>
+      <input name="addr" placeholder="服务地址" required>
+      <button type="submit">提交预约</button>
+    </form>
+
+    <h2>用户评价</h2>
+    ${(cmts.length?cmts:[]).map(c=>`<div class="card">⭐${c.score} ${c.user}：${c.text}</div>`).join('')||'<p>暂无评价</p>'}
+
+    <h2>发表评价</h2>
+    <form class="card" onsubmit="comment(event)">
+      <input name="user" placeholder="您的昵称" required>
+      <select name="score">
+        <option value="5">5星</option><option value="4">4星</option>
+        <option value="3">3星</option><option value="2">2星</option><option value="1">1星</option>
+      </select>
+      <textarea name="text" placeholder="写评价…" required></textarea>
+      <button type="submit">提交评价</button>
+    </form>
+  `
+})
+
+function order(e){
+  e.preventDefault()
+  const fd=new FormData(e.target)
+  fetch('/api/orders',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({staffId:id,user:fd.get('user'),date:fd.get('date'),addr:fd.get('addr')})
+  }).then(()=>alert('预约成功！'))
+}
+
+function comment(e){
+  e.preventDefault()
+  const fd=new FormData(e.target)
+  fetch('/api/comments',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({staffId:id,user:fd.get('user'),score:fd.get('score'),text:fd.get('text')})
+  }).then(()=>{ alert('评价已提交'); location.reload() })
+}
+</script>
+</body>
+</html>
